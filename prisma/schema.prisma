@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Investor {
+  id                String   @id @default(cuid())
+  clave             String   @unique
+  nombre            String
+  correo            String?
+  telefono          String?
+  color             String   @default("#6c63ff")
+  capital_total     Float    @default(0)
+  capital_invertido Float    @default(0)
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
+}
+
+model Property {
+  id           String    @id @default(cuid())
+  nombre       String
+  folio        String?
+  status       String    @default("proceso")
+  inversion    Float?
+  venta        Float?
+  split_inv    String?
+  split_util   String?
+  proceso      String?
+  propietario  String?
+  investor_ids     String    @default("[]")
+  investor_amounts String    @default("{}")
+  gastos       Expense[]
+  created_at   DateTime  @default(now())
+  updated_at   DateTime  @updatedAt
+}
+
+model Expense {
+  id           String    @id @default(cuid())
+  propiedad_id String
+  property     Property  @relation(fields: [propiedad_id], references: [id], onDelete: Cascade)
+  concepto     String
+  monto        Float     @default(0)
+  fecha        DateTime?
+  categoria    String?
+  tienda       String?
+  created_at   DateTime  @default(now())
+  updated_at   DateTime  @updatedAt
+}
